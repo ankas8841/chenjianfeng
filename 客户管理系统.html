@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>客户关系管理系统 - CRM</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <!-- 侧边栏导航 -->
+        <aside class="sidebar">
+            <div class="logo">
+                <h2>CRM系统</h2>
+            </div>
+            <nav class="nav-menu">
+                <a href="#dashboard" class="nav-item active" data-page="dashboard">
+                    <span class="icon">📊</span>
+                    <span>仪表板</span>
+                </a>
+                <a href="#customers" class="nav-item" data-page="customers">
+                    <span class="icon">👥</span>
+                    <span>客户管理</span>
+                </a>
+                <a href="#contacts" class="nav-item" data-page="contacts">
+                    <span class="icon">📝</span>
+                    <span>联系记录</span>
+                </a>
+                <a href="#opportunities" class="nav-item" data-page="opportunities">
+                    <span class="icon">💼</span>
+                    <span>销售机会</span>
+                </a>
+                <a href="#samples" class="nav-item" data-page="samples">
+                    <span class="icon">📦</span>
+                    <span>寄样管理</span>
+                </a>
+                <a href="#shipments" class="nav-item" data-page="shipments">
+                    <span class="icon">🚚</span>
+                    <span>发货管理</span>
+                </a>
+                <a href="#payments" class="nav-item" data-page="payments">
+                    <span class="icon">💵</span>
+                    <span>收付款</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- 主内容区 -->
+        <main class="main-content">
+            <!-- 头部 -->
+            <header class="header">
+                <div class="header-left">
+                    <h1 id="page-title">仪表板</h1>
+                </div>
+                <div class="header-right">
+                    <div class="search-box">
+                        <input type="text" id="global-search" placeholder="搜索客户、公司...">
+                        <span class="search-icon">🔍</span>
+                    </div>
+                    <button class="btn-primary" id="add-customer-btn">+ 添加客户</button>
+                </div>
+            </header>
+
+            <!-- 仪表板页面 -->
+            <div id="dashboard-page" class="page active">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">👥</div>
+                        <div class="stat-content">
+                            <h3 id="total-customers">0</h3>
+                            <p>总客户数</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">💼</div>
+                        <div class="stat-content">
+                            <h3 id="total-opportunities">0</h3>
+                            <p>销售机会</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">💰</div>
+                        <div class="stat-content">
+                            <h3 id="total-revenue">¥0</h3>
+                            <p>预期收益</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">📝</div>
+                        <div class="stat-content">
+                            <h3 id="total-contacts">0</h3>
+                            <p>联系记录</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">📦</div>
+                        <div class="stat-content">
+                            <h3 id="pending-samples">0</h3>
+                            <p>未发样品数</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">⏳</div>
+                        <div class="stat-content">
+                            <h3 id="unpaid-amount">¥0</h3>
+                            <p>未收款金额</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">✅</div>
+                        <div class="stat-content">
+                            <h3 id="paid-amount">¥0</h3>
+                            <p>已收款金额</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">💰</div>
+                        <div class="stat-content">
+                            <h3 id="account-balance">¥0</h3>
+                            <p>账户余额</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-content">
+                    <div class="recent-section">
+                        <h3>最近添加的客户</h3>
+                        <div id="recent-customers" class="recent-list"></div>
+                    </div>
+                    <div class="recent-section">
+                        <h3>最新联系记录</h3>
+                        <div id="recent-contacts" class="recent-list"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 客户管理页面 -->
+            <div id="customers-page" class="page">
+                <div class="page-controls">
+                    <div class="filter-group">
+                        <select id="customer-status-filter">
+                            <option value="">全部状态</option>
+                            <option value="潜在客户">潜在客户</option>
+                            <option value="活跃客户">活跃客户</option>
+                            <option value="休眠客户">休眠客户</option>
+                        </select>
+                        <select id="customer-sort">
+                            <option value="date-desc">最新添加</option>
+                            <option value="date-asc">最早添加</option>
+                            <option value="name-asc">姓名A-Z</option>
+                            <option value="name-desc">姓名Z-A</option>
+                        </select>
+                    </div>
+                    <div class="import-group">
+                        <button class="btn-secondary" id="download-template-btn">📥 下载导入模板</button>
+                        <button class="btn-primary" id="import-excel-btn">📤 导入Excel</button>
+                        <input type="file" id="excel-file-input" accept=".xlsx, .xls" style="display: none;">
+                    </div>
+                </div>
+                <div id="customers-list" class="data-table"></div>
+            </div>
+
+            <!-- 联系记录页面 -->
+            <div id="contacts-page" class="page">
+                <div class="page-controls">
+                    <button class="btn-primary" id="add-contact-btn">+ 添加联系记录</button>
+                </div>
+                <div id="contacts-list" class="data-table"></div>
+            </div>
+
+            <!-- 销售机会页面 -->
+            <div id="opportunities-page" class="page">
+                <div class="page-controls">
+                    <button class="btn-primary" id="add-opportunity-btn">+ 添加销售机会</button>
+                    <select id="opportunity-stage-filter">
+                        <option value="">全部阶段</option>
+                        <option value="初步接触">初步接触</option>
+                        <option value="需求分析">需求分析</option>
+                        <option value="方案报价">方案报价</option>
+                        <option value="谈判签约">谈判签约</option>
+                        <option value="已成交">已成交</option>
+                        <option value="已失败">已失败</option>
+                    </select>
+                </div>
+                <div id="opportunities-list" class="data-table"></div>
+            </div>
+
+            <!-- 寄样管理页面 -->
+            <div id="samples-page" class="page">
+                <div class="page-controls">
+                    <button class="btn-primary" id="add-sample-btn">+ 新增寄样</button>
+                    <select id="sample-status-filter">
+                        <option value="">全部状态</option>
+                        <option value="待发货">待发货</option>
+                        <option value="已发货">已发货</option>
+                        <option value="已签收">已签收</option>
+                        <option value="已取消">已取消</option>
+                    </select>
+                </div>
+                <div id="samples-list" class="data-table"></div>
+            </div>
+
+            <!-- 发货管理页面 -->
+            <div id="shipments-page" class="page">
+                <div class="page-controls">
+                    <button class="btn-primary" id="add-shipment-btn">+ 新增发货</button>
+                    <select id="shipment-status-filter">
+                        <option value="">全部状态</option>
+                        <option value="待发货">待发货</option>
+                        <option value="已发货">已发货</option>
+                        <option value="运输中">运输中</option>
+                        <option value="已送达">已送达</option>
+                        <option value="已取消">已取消</option>
+                    </select>
+                </div>
+                <div id="shipments-list" class="data-table"></div>
+            </div>
+
+            <!-- 收付款管理页面 -->
+            <div id="payments-page" class="page">
+                <div class="page-controls">
+                    <div class="payment-buttons">
+                        <button class="btn-primary" id="add-income-btn">+ 新建收款</button>
+                        <button class="btn-secondary" id="add-expense-btn">+ 新建付款</button>
+                    </div>
+                    <div class="payment-filters">
+                        <select id="payment-type-filter">
+                            <option value="">全部类型</option>
+                            <option value="收款">收款</option>
+                            <option value="付款">付款</option>
+                        </select>
+                        <input type="date" id="payment-date-from" placeholder="开始日期">
+                        <input type="date" id="payment-date-to" placeholder="结束日期">
+                        <button class="btn-secondary" id="reset-payment-filter">重置</button>
+                        <div class="payment-export">
+                            <label for="payment-export-scope">导出范围</label>
+                            <select id="payment-export-scope">
+                                <option value="filtered">当前筛选结果</option>
+                                <option value="all">全部数据</option>
+                            </select>
+                            <button type="button" class="btn-secondary" id="export-payments-btn">导出 Excel</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="payment-summary">
+                    <div class="summary-card summary-income">
+                        <div class="summary-label">总收入</div>
+                        <div class="summary-value" id="total-income">¥0</div>
+                    </div>
+                    <div class="summary-card summary-expense">
+                        <div class="summary-label">总支出</div>
+                        <div class="summary-value" id="total-expense">¥0</div>
+                    </div>
+                    <div class="summary-card summary-balance">
+                        <div class="summary-label">余额</div>
+                        <div class="summary-value" id="current-balance">¥0</div>
+                    </div>
+                </div>
+                <div id="payments-list" class="data-table"></div>
+            </div>
+        </main>
+    </div>
+
+    <!-- 添加/编辑客户模态框 -->
+    <div id="customer-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="customer-modal-title">添加客户</h2>
+                <span class="close">&times;</span>
+            </div>
+            <form id="customer-form">
+                <input type="hidden" id="customer-id">
+                <div class="form-group">
+                    <label for="customer-name">客户姓名 *</label>
+                    <input type="text" id="customer-name" required>
+                </div>
+                <div class="form-group">
+                    <label for="customer-company">公司名称</label>
+                    <input type="text" id="customer-company">
+                </div>
+                <div class="form-group">
+                    <label for="customer-logistics">物流公司</label>
+                    <input type="text" id="customer-logistics" placeholder="可自定义录入物流公司名称">
+                </div>
+                <div class="form-group">
+                    <label for="customer-phone">联系电话</label>
+                    <input type="tel" id="customer-phone">
+                </div>
+                <div class="form-group">
+                    <label for="customer-status">客户状态</label>
+                    <select id="customer-status">
+                        <option value="潜在客户">潜在客户</option>
+                        <option value="活跃客户">活跃客户</option>
+                        <option value="休眠客户">休眠客户</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="customer-address">地址</label>
+                    <input type="text" id="customer-address">
+                </div>
+                <div class="form-group">
+                    <label for="customer-notes">备注</label>
+                    <textarea id="customer-notes" rows="3"></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn-secondary modal-close">取消</button>
+                    <button type="submit" class="btn-primary">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 添加联系记录模态框 -->
+    <div id="contact-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>添加联系记录</h2>
+                <span class="close">&times;</span>
+            </div>
+            <form id="contact-form">
+                <input type="hidden" id="contact-id">
+                <input type="hidden" id="contact-customer-id">
+                <div class="form-group">
+                    <label for="contact-customer-input">选择客户 *</label>
+                    <div class="autocomplete-wrapper">
+                        <input type="text" id="contact-customer-input" class="customer-autocomplete" placeholder="输入客户姓名或公司名称搜索..." required autocomplete="off">
+                        <div id="contact-customer-suggestions" class="autocomplete-suggestions"></div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="contact-type">联系方式 *</label>
+                    <select id="contact-type" required>
+                        <option value="电话">电话</option>
+                        <option value="邮件">邮件</option>
+                        <option value="会议">会议</option>
+                        <option value="微信">微信</option>
+                        <option value="其他">其他</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="contact-date">联系日期 *</label>
+                    <input type="date" id="contact-date" required>
+                </div>
+                <div class="form-group">
+                    <label for="contact-subject">主题</label>
+                    <input type="text" id="contact-subject">
+                </div>
+                <div class="form-group">
+                    <label for="contact-notes">详细内容 *</label>
+                    <textarea id="contact-notes" rows="4" required></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn-secondary modal-close">取消</button>
+                    <button type="submit" class="btn-primary">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 添加销售机会模态框 -->
+    <div id="opportunity-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>添加销售机会</h2>
+                <span class="close">&times;</span>
+            </div>
+            <form id="opportunity-form">
+                <input type="hidden" id="opportunity-id">
+                <input type="hidden" id="opportunity-customer-id">
+                <div class="form-group">
+                    <label for="opportunity-customer-input">选择客户 *</label>
+                    <div class="autocomplete-wrapper">
+                        <input type="text" id="opportunity-customer-input" class="customer-autocomplete" placeholder="输入客户姓名或公司名称搜索..." required autocomplete="off">
+                        <div id="opportunity-customer-suggestions" class="autocomplete-suggestions"></div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="opportunity-title">机会名称 *</label>
+                    <input type="text" id="opportunity-title" required>
+                </div>
+                <div class="form-group">
+                    <label for="opportunity-value">预期金额 (元)</label>
+                    <input type="number" id="opportunity-value" min="0" step="0.01">
+                </div>
+                <div class="form-group">
+                    <label for="opportunity-stage">销售阶段 *</label>
+                    <select id="opportunity-stage" required>
+                        <option value="初步接触">初步接触</option>
+                        <option value="需求分析">需求分析</option>
+                        <option value="方案报价">方案报价</option>
+                        <option value="谈判签约">谈判签约</option>
+                        <option value="已成交">已成交</option>
+                        <option value="已失败">已失败</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="opportunity-probability">成功概率 (%)</label>
+                    <input type="number" id="opportunity-probability" min="0" max="100" value="50">
+                </div>
+                <div class="form-group">
+                    <label for="opportunity-close-date">预计成交日期</label>
+                    <input type="date" id="opportunity-close-date">
+                </div>
+                <div class="form-group">
+                    <label for="opportunity-notes">备注</label>
+                    <textarea id="opportunity-notes" rows="3"></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn-secondary modal-close">取消</button>
+                    <button type="submit" class="btn-primary">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 添加/编辑寄样模态框 -->
+    <div id="sample-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="sample-modal-title">新增寄样</h2>
+                <span class="close">&times;</span>
+            </div>
+            <form id="sample-form">
+                <input type="hidden" id="sample-id">
+                <input type="hidden" id="sample-customer-id">
+                <div class="form-group">
+                    <label for="sample-customer-input">选择客户 *</label>
+                    <div class="autocomplete-wrapper">
+                        <input type="text" id="sample-customer-input" class="customer-autocomplete" placeholder="输入客户姓名或公司名称搜索..." required autocomplete="off">
+                        <div id="sample-customer-suggestions" class="autocomplete-suggestions"></div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="sample-product-name">样品名称 *</label>
+                    <input type="text" id="sample-product-name" required placeholder="请输入样品名称">
+                </div>
+                <div class="form-group">
+                    <label for="sample-quantity">样品数量</label>
+                    <input type="text" id="sample-quantity" placeholder="如：5件、10盒等">
+                </div>
+                <div class="form-group">
+                    <label for="sample-courier">快递公司 *</label>
+                    <select id="sample-courier" required>
+                        <option value="">请选择快递公司</option>
+                        <option value="顺丰速运">顺丰速运</option>
+                        <option value="圆通速递">圆通速递</option>
+                        <option value="中通快递">中通快递</option>
+                        <option value="申通快递">申通快递</option>
+                        <option value="韵达快递">韵达快递</option>
+                        <option value="邮政EMS">邮政EMS</option>
+                        <option value="德邦快递">德邦快递</option>
+                        <option value="京东物流">京东物流</option>
+                        <option value="其他">其他</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="sample-delivery-courier">发样快递公司 \*</label>
+                    <input type="text" id="sample-delivery-courier" required placeholder="可自定义录入快递公司名称">
+                </div>
+                <div class="form-group">
+                    <label for="sample-tracking-number">快递单号 *</label>
+                    <input type="text" id="sample-tracking-number" required placeholder="请输入快递单号">
+                </div>
+                <div class="form-group">
+                    <label for="sample-status">寄样状态</label>
+                    <select id="sample-status">
+                        <option value="待发货">待发货</option>
+                        <option value="已发货">已发货</option>
+                        <option value="已签收">已签收</option>
+                        <option value="已取消">已取消</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="sample-date">寄样日期</label>
+                    <input type="date" id="sample-date">
+                </div>
+                <div class="form-group">
+                    <label for="sample-notes">备注</label>
+                    <textarea id="sample-notes" rows="3" placeholder="填写备注信息"></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn-secondary modal-close">取消</button>
+                    <button type="submit" class="btn-primary">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 添加/编辑发货模态框 -->
+    <div id="shipment-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="shipment-modal-title">新增发货</h2>
+                <span class="close">&times;</span>
+            </div>
+            <form id="shipment-form">
+                <input type="hidden" id="shipment-id">
+                <input type="hidden" id="shipment-customer-id">
+                <div class="form-group">
+                    <label for="shipment-customer-input">选择客户 *</label>
+                    <div class="autocomplete-wrapper">
+                        <input type="text" id="shipment-customer-input" class="customer-autocomplete" placeholder="输入客户姓名或公司名称搜索..." required autocomplete="off">
+                        <div id="shipment-customer-suggestions" class="autocomplete-suggestions"></div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="shipment-product-name">产品名称 *</label>
+                    <input type="text" id="shipment-product-name" required placeholder="请输入产品名称">
+                </div>
+                <div class="form-group">
+                    <label for="shipment-quantity">发货数量</label>
+                    <input type="text" id="shipment-quantity" placeholder="如：100件、50箱等">
+                </div>
+                <div class="form-group">
+                    <label for="shipment-amount">发货金额 (元)</label>
+                    <input type="number" id="shipment-amount" min="0" step="0.01" placeholder="请输入金额">
+                </div>
+                <div class="form-group">
+                    <label for="shipment-logistics">物流公司 \*</label>
+                    <input type="text" id="shipment-logistics" required placeholder="可自定义录入物流公司名称">
+                </div>
+                <div class="form-group">
+                    <label for="shipment-tracking-number">物流单号 *</label>
+                    <input type="text" id="shipment-tracking-number" required placeholder="请输入物流单号">
+                </div>
+                <div class="form-group">
+                    <label for="shipment-status">发货状态</label>
+                    <select id="shipment-status">
+                        <option value="待发货">待发货</option>
+                        <option value="已发货">已发货</option>
+                        <option value="运输中">运输中</option>
+                        <option value="已送达">已送达</option>
+                        <option value="已取消">已取消</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="shipment-date">发货日期</label>
+                    <input type="date" id="shipment-date">
+                </div>
+                <div class="form-group">
+                    <label for="shipment-image">发货单图片</label>
+                    <input type="file" id="shipment-image" accept="image/*">
+                    <div id="shipment-image-preview" class="image-preview"></div>
+                </div>
+                <div class="form-group">
+                    <label for="shipment-notes">备注</label>
+                    <textarea id="shipment-notes" rows="3" placeholder="填写备注信息"></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn-secondary modal-close">取消</button>
+                    <button type="submit" class="btn-primary">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 图片查看模态框 -->
+    <div id="image-viewer-modal" class="modal">
+        <div class="modal-content image-viewer-content">
+            <div class="modal-header">
+                <h2>发货单图片</h2>
+                <span class="close">&times;</span>
+            </div>
+            <div class="image-viewer-body">
+                <img id="viewer-image" src="" alt="发货单">
+            </div>
+        </div>
+    </div>
+
+    <!-- 添加/编辑收付款模态框 -->
+    <div id="payment-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="payment-modal-title">新建收款</h2>
+                <span class="close">&times;</span>
+            </div>
+            <form id="payment-form">
+                <input type="hidden" id="payment-id">
+                <div class="form-group">
+                    <label for="payment-type">类型 *</label>
+                    <select id="payment-type" required>
+                        <option value="收款">收款</option>
+                        <option value="付款">付款</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="payment-customer-input">关联客户 *</label>
+                    <div class="autocomplete-wrapper">
+                        <input type="text" id="payment-customer-input" class="customer-autocomplete" placeholder="输入客户姓名或公司名称搜索..." autocomplete="off">
+                        <div id="payment-customer-suggestions" class="autocomplete-suggestions"></div>
+                    </div>
+                    <input type="hidden" id="payment-customer-id">
+                </div>
+                <div class="form-group">
+                    <label for="payment-amount">金额 (元) *</label>
+                    <input type="number" id="payment-amount" min="0" step="0.01" required placeholder="请输入金额">
+                </div>
+                <div class="form-group">
+                    <label for="payment-date">日期 *</label>
+                    <input type="date" id="payment-date" required>
+                </div>
+                <div class="form-group">
+                    <label for="payment-category">类别 *</label>
+                    <select id="payment-category" required>
+                        <option value="">请选择类别</option>
+                        <option value="货款">货款</option>
+                        <option value="样品费">样品费</option>
+                        <option value="运费">运费</option>
+                        <option value="其他">其他</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="payment-method">支付方式</label>
+                    <select id="payment-method">
+                        <option value="银行转账">银行转账</option>
+                        <option value="支付宝">支付宝</option>
+                        <option value="微信">微信</option>
+                        <option value="现金">现金</option>
+                        <option value="其他">其他</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="payment-description">备注</label>
+                    <textarea id="payment-description" rows="3" placeholder="填写备注信息"></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn-secondary modal-close">取消</button>
+                    <button type="submit" class="btn-primary">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- SheetJS库用于处理Excel -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
